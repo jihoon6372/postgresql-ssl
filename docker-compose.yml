@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: postgres18-cert
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      # 이미지 초기화 시에만 필요합니다. (초기 DB 생성)
+      # 보안상 실제 운영시에는 .env에서 강력한 값으로 제공하거나 수동 제거하세요.
+      POSTGRES_PASSWORD: "password"
+      POSTGRES_DB: "postgres"
+    volumes:
+      - ./postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./certs/server.crt:/var/lib/postgresql/server.crt:ro
+      - ./certs/server.key:/var/lib/postgresql/server.key:ro
+      - ./certs/ca.crt:/var/lib/postgresql/root.crt:ro
+      - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
+      - ./pgdata:/var/lib/postgresql
+    command:
+      - "postgres"
+      - "-c"
+      - "config_file=/etc/postgresql/postgresql.conf"
